@@ -4,6 +4,8 @@ workflow:
 
 default:
   retry: 2
+  tags:
+    - docker
 
 stages:
   - build
@@ -15,8 +17,6 @@ variables:
 build-v2dat:
   stage: build
   image: golang
-  tags:
-    - docker
   script:
     - cd v2dat
     - go build -o ../bin/v2dat .
@@ -28,11 +28,19 @@ build-v2dat:
 generate:
   stage: build
   image: denoland/deno:alpine
-  tags:
-    - docker
   needs:
     - build-v2dat
   script:
     - deno task generate
+  cache:
+    untracked: true
   artifacts:
     untracked: true
+
+upload:
+  stage: build
+  image: denoland/deno:alpine
+  needs:
+    - generate
+  script:
+    - deno task upload
