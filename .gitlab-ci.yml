@@ -1,0 +1,35 @@
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+default:
+  retry: 2
+
+stages:
+  - build
+
+variables:
+  GIT_SUBMODULE_STRATEGY: recursive
+  GIT_SUBMODULE_FORCE_HTTPS: "true"
+
+build-v2dat:
+  stage: build
+  image: golang
+  script:
+    - cd v2dat
+    - go build -o ../bin/v2dat .
+  artifacts:
+    paths:
+      - ./bin
+
+generate:
+  stage: build
+  image: deno:alpine
+  script:
+    - deno -A ./scripts/generate.ts
+  dependencies:
+    - build-v2dat
+  artifacts:
+    paths:
+      - ./bin
+      - ./dist
