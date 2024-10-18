@@ -29,6 +29,6 @@ const uploads = [
 await Promise.all(
   uploads.map(
     async ({ filepath, destination }) =>
-      await upload(filepath, await Deno.readFile(destination))
+      await upload(destination, await Deno.readFile(filepath))
   )
 );
