@@ -30,7 +30,7 @@ generate:
   tags:
     - docker
   script:
-    - deno -A ./scripts/generate.ts
+    - deno task generate
   dependencies:
     - build-v2dat
   artifacts:
