@@ -26,7 +26,7 @@ build-v2dat:
 
 generate:
   stage: build
-  image: deno:alpine
+  image: denoland/deno:alpine
   tags:
     - docker
   script:
