@@ -15,6 +15,8 @@ variables:
 build-v2dat:
   stage: build
   image: golang
+  tags:
+    - docker
   script:
     - cd v2dat
     - go build -o ../bin/v2dat .
@@ -25,6 +27,8 @@ build-v2dat:
 generate:
   stage: build
   image: deno:alpine
+  tags:
+    - docker
   script:
     - deno -A ./scripts/generate.ts
   dependencies:
