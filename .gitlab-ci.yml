@@ -21,8 +21,7 @@ build-v2dat:
     - cd v2dat
     - go build -o ../bin/v2dat .
   artifacts:
-    paths:
-      - ./bin
+    untracked: true
 
 generate:
   stage: build
@@ -35,5 +34,4 @@ generate:
     - build-v2dat
   artifacts:
     paths:
-      - ./bin
       - ./dist
