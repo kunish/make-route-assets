@@ -21,8 +21,7 @@ build-v2dat:
     - cd v2dat
     - go build -o ../bin/v2dat .
   cache:
-    paths:
-      - bin
+    untracked: true
   artifacts:
     untracked: true
 
