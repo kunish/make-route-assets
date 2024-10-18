@@ -3,7 +3,7 @@ import { join } from "jsr:@std/path/join";
 import { distFolder } from "~/constants.ts";
 
 const s3client = new S3Client({
-  endPoint: "https://minio.kunish.org",
+  endPoint: "minio.kunish.org",
   port: 443,
   bucket: "bkt1",
   region: "us-east-1",
