@@ -30,9 +30,9 @@ generate:
   image: denoland/deno:alpine
   tags:
     - docker
+  needs:
+    - build-v2dat
   script:
     - deno task generate
-  dependencies:
-    - build-v2dat
   artifacts:
     untracked: true
