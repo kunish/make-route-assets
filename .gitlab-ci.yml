@@ -33,5 +33,4 @@ generate:
   dependencies:
     - build-v2dat
   artifacts:
-    paths:
-      - ./dist
+    untracked: true
