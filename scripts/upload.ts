@@ -18,11 +18,11 @@ const upload = async (filename: string, file: Uint8Array) =>
 const uploads = [
   {
     filepath: join(distFolder, "address-list.ipv4.rsc"),
-    destination: "geoip/address-list.ipv4.rsc",
+    destination: "file/address-list.ipv4.rsc",
   },
   {
     filepath: join(distFolder, "address-list.ipv6.rsc"),
-    destination: "geoip/address-list.ipv6.rsc",
+    destination: "file/address-list.ipv6.rsc",
   },
 ];
 
