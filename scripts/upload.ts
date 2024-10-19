@@ -1,5 +1,5 @@
 import { S3Client } from "jsr:@bradenmacdonald/s3-lite-client";
-import { join } from "jsr:@std/path/join";
+import { join } from "jsr:@std/path";
 import { distFolder } from "~/constants.ts";
 
 const s3client = new S3Client({
