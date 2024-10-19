@@ -1,6 +1,7 @@
 import { S3Client } from "jsr:@bradenmacdonald/s3-lite-client";
-import { join } from "jsr:@std/path";
-import { distFolder } from "~/constants.ts";
+import { basename } from "jsr:@std/path";
+import { assets } from "~/constants.ts";
+import { sendTGDocument } from "~/modules/tg.ts";
 
 const s3client = new S3Client({
   endPoint: "minio.kunish.org",
@@ -15,20 +16,11 @@ const s3client = new S3Client({
 const upload = async (filename: string, file: Uint8Array) =>
   await s3client.putObject(filename, file);
 
-const uploads = [
-  {
-    filepath: join(distFolder, "address-list.ipv4.rsc"),
-    destination: "file/address-list.ipv4.rsc",
-  },
-  {
-    filepath: join(distFolder, "address-list.ipv6.rsc"),
-    destination: "file/address-list.ipv6.rsc",
-  },
-];
-
 await Promise.all(
-  uploads.map(
-    async ({ filepath, destination }) =>
-      await upload(destination, await Deno.readFile(filepath))
-  )
+  assets.map(async ({ filepath, destination }) => {
+    console.log("uploading", basename(filepath));
+
+    await upload(destination, await Deno.readFile(filepath));
+    await sendTGDocument(filepath);
+  })
 );
