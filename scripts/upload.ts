@@ -1,7 +1,6 @@
 import { S3Client } from "jsr:@bradenmacdonald/s3-lite-client";
 import { basename } from "jsr:@std/path";
 import { assets } from "~/constants.ts";
-import { sendTGDocument } from "~/modules/tg.ts";
 
 const s3client = new S3Client({
   endPoint: "minio.kunish.org",
@@ -21,6 +20,5 @@ await Promise.all(
     console.log("uploading", basename(filepath));
 
     await upload(destination, await Deno.readFile(filepath));
-    await sendTGDocument(filepath);
   })
 );
