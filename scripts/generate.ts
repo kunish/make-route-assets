@@ -1,3 +1,4 @@
+import { download } from "https://deno.land/x/download@v2.0.2/mod.ts";
 import * as ipaddr from "https://deno.land/x/ipaddr@2.0.0/mod.ts";
 import { join } from "jsr:@std/path";
 import { distFolder, geoipDistFolder } from "~/constants.ts";
@@ -10,6 +11,30 @@ import { distFolder, geoipDistFolder } from "~/constants.ts";
  * dist/geoip/cn.txt
  * dist/geoip/cn-(v4|v6).txt
  */
+
+await Deno.mkdir(geoipDistFolder, { recursive: true });
+
+const geoipDatDownloadedFile = await download(
+  "https://cdn.jsdelivr.net/gh/Loyalsoldier/geoip@release/geoip.dat",
+  {
+    dir: geoipDistFolder,
+    file: "geoip.dat",
+  }
+);
+
+const v2datCommand = new Deno.Command(join("bin", "v2dat"), {
+  args: [
+    "unpack",
+    "geoip",
+    "-o",
+    geoipDistFolder,
+    geoipDatDownloadedFile.fullPath,
+  ],
+  stdout: "piped",
+});
+
+const v2datCommandOutput = await v2datCommand.output();
+console.log(new TextDecoder().decode(v2datCommandOutput.stdout));
 
 const cnList = (await Deno.readTextFile(join(geoipDistFolder, "cn.txt"))).split(
   "\n"

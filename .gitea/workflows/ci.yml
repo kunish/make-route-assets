@@ -37,13 +37,9 @@ jobs:
       - uses: christopherhx/gitea-download-artifact@v4
         with:
           name: v2dat
-          path: bin/v2dat
+          path: bin
 
-      - run: |-
-          mkdir -p dist/geoip
-          wget -O dist/geoip.dat https://cdn.jsdelivr.net/gh/Loyalsoldier/geoip@release/geoip.dat
-          chmod +x bin/v2dat
-          bin/v2dat unpack geoip -o dist/geoip
+      - run: chmod +x bin/v2dat
 
       - name: Generate
         run: deno task generate
