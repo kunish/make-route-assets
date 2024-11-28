@@ -39,7 +39,11 @@ jobs:
           name: v2dat
           path: bin/v2dat
 
-      - run: chmod +x bin/v2dat
+      - run: |-
+          mkdir -p dist/geoip
+          wget -O dist/geoip.dat https://cdn.jsdelivr.net/gh/Loyalsoldier/geoip@release/geoip.dat
+          chmod +x bin/v2dat
+          bin/v2dat unpack geoip -o dist/geoip
 
       - name: Generate
         run: deno task generate
