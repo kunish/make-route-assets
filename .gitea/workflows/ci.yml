@@ -22,7 +22,7 @@ jobs:
           cd v2dat
           go build -o ../bin/v2dat .
 
-      - uses: actions/upload-artifact@v4
+      - uses: christopherhx/gitea-upload-artifact@v4
         with:
           name: v2dat
           path: bin/v2dat
@@ -34,7 +34,7 @@ jobs:
 
       - uses: denoland/setup-deno@v4
 
-      - uses: actions/download-artifact@v4
+      - uses: christopherhx/gitea-upload-artifact@v4
         with:
           name: v2dat
           path: bin/v2dat
@@ -42,7 +42,7 @@ jobs:
       - name: Generate
         run: deno task generate
 
-      - use: actions/upload-artifact@v4
+      - use: christopherhx/gitea-upload-artifact@v4
         with:
           name: dist
           path: dist/
@@ -55,7 +55,7 @@ jobs:
 
       - uses: denoland/setup-deno@v2
 
-      - uses: actions/download-artifact@v4
+      - uses: christopherhx/gitea-download-artifact@v4
         with:
           name: dist
           path: dist/
