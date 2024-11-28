@@ -32,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: denoland/setup-deno@v4
+      - uses: denoland/setup-deno@v2
 
       - uses: christopherhx/gitea-upload-artifact@v4
         with:
