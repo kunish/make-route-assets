@@ -42,7 +42,7 @@ jobs:
       - name: Generate
         run: deno task generate
 
-      - use: christopherhx/gitea-upload-artifact@v4
+      - uses: christopherhx/gitea-upload-artifact@v4
         with:
           name: dist
           path: dist/
