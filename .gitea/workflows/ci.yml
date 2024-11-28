@@ -39,6 +39,8 @@ jobs:
           name: v2dat
           path: bin/v2dat
 
+      - run: chmod +x bin/v2dat
+
       - name: Generate
         run: deno task generate
 
