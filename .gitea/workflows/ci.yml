@@ -22,7 +22,7 @@ jobs:
           cd v2dat
           go build -o ../bin/v2dat .
 
-      - use: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: v2dat
           path: bin/v2dat
