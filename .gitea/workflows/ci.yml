@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-v2dat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-go@v5
+
+      - name: Build v2dat
+        run: |
+          cd v2dat
+          go build -o ../bin/v2dat .
+
+  generate:
+    runs-on: ubuntu-latest
+    needs: build-v2dat
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v4
+
+      - name: Generate
+        run: deno task generate
+
+  upload:
+    runs-on: ubuntu-latest
+    needs: generate
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+
+      - name: Upload
+        run: deno task upload

@@ -1,3 +1,3 @@
 [submodule "v2dat"]
-	path = v2dat
-	url = git@gitlab.kunish.org:cloud/v2dat.git
+path = v2dat
+url = https://code.kunish.org/cloud/v2dat.git
