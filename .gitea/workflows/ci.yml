@@ -12,25 +12,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          repository: homelab/v2dat
 
       - uses: actions/setup-go@v5
         with:
           go-version: "1.19"
 
-      - uses: actions/checkout@v4
-        with:
-          repository: homelab/v2dat
-          path: v2dat
-
       - name: Build v2dat
         run: |
-          cd v2dat
-          go build -o ../bin/v2dat .
+          go build -o v2dat .
 
       - uses: christopherhx/gitea-upload-artifact@v4
         with:
           name: v2dat
-          path: bin/v2dat
+          path: v2dat
 
   generate:
     runs-on: ubuntu-latest
