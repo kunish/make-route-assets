@@ -12,12 +12,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
       - uses: actions/setup-go@v5
         with:
           go-version: "1.19"
+
+      - uses: actions/checkout@v4
+        with:
+          repository: https://code.kunish.org/homelab/v2dat
 
       - name: Build v2dat
         run: |
