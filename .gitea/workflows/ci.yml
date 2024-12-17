@@ -19,7 +19,8 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
-          repository: https://code.kunish.org/homelab/v2dat
+          repository: homelab/v2dat
+          github-server-url: https://code.kunish.org
 
       - name: Build v2dat
         run: |
