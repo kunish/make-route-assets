@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: homelab/v2dat
+          path: v2dat
 
       - name: Build v2dat
         run: |
