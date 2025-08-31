@@ -3,13 +3,13 @@ import { basename } from "jsr:@std/path";
 import { assets } from "~/constants.ts";
 
 const s3client = new S3Client({
-  endPoint: "minio.kunish.org",
+  endPoint: "s3.kunish.org",
   port: 443,
   bucket: "bkt1",
   region: "us-east-1",
   useSSL: true,
-  accessKey: Deno.env.get("MINIO_ACCESS_KEY"),
-  secretKey: Deno.env.get("MINIO_SECRET_KEY"),
+  accessKey: Deno.env.get("S3_ACCESS_KEY"),
+  secretKey: Deno.env.get("S3_SECRET_KEY"),
 });
 
 const upload = async (filename: string, file: Uint8Array) =>
