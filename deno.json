@@ -1,9 +1,9 @@
 {
-  "tasks": {
-    "upload": "deno -A scripts/upload.ts",
-    "generate": "deno -A scripts/generate.ts"
-  },
   "imports": {
-    "~/": "./"
+    "~/": "./src/"
+  },
+  "tasks": {
+    "generate": "deno -A src/scripts/generate.ts",
+    "upload": "deno -A src/scripts/upload.ts"
   }
 }

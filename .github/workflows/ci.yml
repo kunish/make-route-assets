@@ -9,27 +9,6 @@ on:
     - cron: "TZ=Asia/Shanghai 0 0 * * 1"
 
 jobs:
-  build-v2dat:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          repository: homelab/v2dat
-          ref: main
-
-      - uses: actions/setup-go@v6
-        with:
-          go-version: stable
-
-      - name: Build v2dat
-        run: |
-          go build -o v2dat .
-
-      - uses: christopherhx/gitea-upload-artifact@v4
-        with:
-          name: v2dat
-          path: v2dat
-
   generate:
     runs-on: ubuntu-latest
     needs: build-v2dat
@@ -38,12 +17,12 @@ jobs:
 
       - uses: denoland/setup-deno@v2
 
-      - uses: christopherhx/gitea-download-artifact@v4
-        with:
-          name: v2dat
-          path: bin
-
-      - run: chmod +x bin/v2dat
+      - name: Download And Extract v2dat
+        run: |
+          download_url=(curl -sL ${{ github.api_url }}/repos/homelab/v2dat/releases | jq -r '.[0].assets.[] | select(.browser_download_url | contains("linux_amd64")) | .browser_download_url') wget $download_url -O v2dat.tar.gz
+          mkdir ./bin
+          tar zxvf v2dat.tar.gz -C ./bin
+          chmod +x ./bin/v2dat
 
       - name: Generate
         run: deno task generate
