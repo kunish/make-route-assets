@@ -18,7 +18,7 @@ jobs:
 
       - name: Download And Extract v2dat
         run: |
-          download_url=(curl -sL ${{ github.api_url }}/repos/homelab/v2dat/releases | jq -r '.[0].assets.[] | select(.browser_download_url | contains("linux_amd64")) | .browser_download_url') wget $download_url -O v2dat.tar.gz
+          wget -O v2dat.tar.gz `curl -sL ${{ github.api_url }}/repos/homelab/v2dat/releases | jq -r '.[0].assets.[] | select(.browser_download_url | contains("linux_amd64")) | .browser_download_url'`
           mkdir ./bin
           tar zxvf v2dat.tar.gz -C ./bin
           chmod +x ./bin/v2dat
