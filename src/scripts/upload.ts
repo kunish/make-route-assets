@@ -3,7 +3,7 @@ import { basename } from "jsr:@std/path";
 import { assets } from "~/constants.ts";
 
 const s3client = new S3Client({
-  endPoint: "minio.kunish.org",
+  endPoint: Deno.env.get("S3_ENDPOINT"),
   port: 443,
   bucket: "bkt1",
   region: "us-east-1",
