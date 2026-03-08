@@ -6,47 +6,40 @@ on:
     branches:
       - main
   schedule:
-    - cron: "TZ=Asia/Shanghai 0 0 * * 1"
+    # UTC 16:00 Sunday = Asia/Shanghai 00:00 Monday
+    - cron: "0 16 * * 0"
+
+permissions:
+  contents: write
 
 jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
 
       - uses: denoland/setup-deno@v2
 
-      - name: Download And Extract v2dat
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Build v2dat
         run: |
-          wget -O v2dat.tar.gz `curl -sL ${{ github.api_url }}/repos/homelab/v2dat/releases | jq -r '.[0].assets[] | select(.browser_download_url | contains("linux_amd64")) | .browser_download_url'`
-          mkdir ./bin
-          tar zxvf v2dat.tar.gz -C ./bin
-          chmod +x ./bin/v2dat
+          git clone https://github.com/kunish/v2dat.git /tmp/v2dat
+          cd /tmp/v2dat && go build -o $GITHUB_WORKSPACE/bin/v2dat .
+          chmod +x $GITHUB_WORKSPACE/bin/v2dat
 
       - name: Generate
         run: deno task generate
 
-      - uses: christopherhx/gitea-upload-artifact@v4
-        with:
-          name: dist
-          path: dist/
-
-  upload:
-    runs-on: ubuntu-latest
-    needs: generate
-    steps:
-      - uses: actions/checkout@v6
-
-      - uses: denoland/setup-deno@v2
-
-      - uses: christopherhx/gitea-download-artifact@v4
-        with:
-          name: dist
-          path: dist/
-
-      - name: Upload
-        run: deno task upload
+      - name: Create Release
         env:
-          S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
-          S3_ACCESS_KEY: ${{ secrets.S3_ACCESS_KEY }}
-          S3_SECRET_KEY: ${{ secrets.S3_SECRET_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="$(date -u +'%Y%m%d%H%M%S')"
+          gh release create "$TAG" \
+            --title "$TAG" \
+            --notes "Automated release $TAG" \
+            dist/address-list.ipv4.rsc \
+            dist/address-list.ipv6.rsc

@@ -3,7 +3,6 @@
     "~/": "./src/"
   },
   "tasks": {
-    "generate": "deno -A src/scripts/generate.ts",
-    "upload": "deno -A src/scripts/upload.ts"
+    "generate": "deno -A src/scripts/generate.ts"
   }
 }
