@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  schedule:
+    # UTC 16:00 Sunday = Asia/Shanghai 00:00 Monday
+    - cron: "0 16 * * 0"
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Build v2dat
+        run: |
+          git clone https://github.com/kunish/v2dat.git /tmp/v2dat
+          cd /tmp/v2dat && go build -o $GITHUB_WORKSPACE/bin/v2dat .
+          chmod +x $GITHUB_WORKSPACE/bin/v2dat
+
+      - name: Generate
+        run: deno task generate
+
+      - name: Create Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="$(date -u +'%Y%m%d%H%M%S')"
+          gh release create "$TAG" \
+            --title "$TAG" \
+            --notes "Automated release $TAG" \
+            dist/address-list.ipv4.rsc \
+            dist/address-list.ipv6.rsc
