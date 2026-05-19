@@ -7,6 +7,7 @@ import { distFolder, geoipDistFolder } from "~/constants.ts";
  * output format:
  * bin/v2dat
  * dist/address-list.(ipv4|ipv6).rsc
+ * dist/bird-noproxy-routes.(ipv4|ipv6).conf
  * dist/geoip/geoip.dat
  * dist/geoip/cn.txt
  * dist/geoip/cn-(v4|v6).txt
@@ -107,3 +108,18 @@ ${[...rfc6890v6, ...cnv6List]
   `.trim();
 
 await Deno.writeTextFile(join(distFolder, "address-list.ipv6.rsc"), cnv6Result);
+
+const toBirdRoutes = (prefixes: string[]) =>
+  [...new Set(prefixes)]
+    .map((prefix) => `    route ${prefix} blackhole;`)
+    .join("\n");
+
+await Deno.writeTextFile(
+  join(distFolder, "bird-noproxy-routes.ipv4.conf"),
+  toBirdRoutes([...rfc6890v4, ...cnv4List])
+);
+
+await Deno.writeTextFile(
+  join(distFolder, "bird-noproxy-routes.ipv6.conf"),
+  toBirdRoutes([...rfc6890v6, ...cnv6List])
+);

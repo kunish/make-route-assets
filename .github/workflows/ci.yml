@@ -42,4 +42,6 @@ jobs:
             --title "$TAG" \
             --notes "Automated release $TAG" \
             dist/address-list.ipv4.rsc \
-            dist/address-list.ipv6.rsc
+            dist/address-list.ipv6.rsc \
+            dist/bird-noproxy-routes.ipv4.conf \
+            dist/bird-noproxy-routes.ipv6.conf
