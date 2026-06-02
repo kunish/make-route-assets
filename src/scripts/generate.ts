@@ -8,6 +8,7 @@ import { distFolder, geoipDistFolder } from "~/constants.ts";
  * bin/v2dat
  * dist/address-list.(ipv4|ipv6).rsc
  * dist/bird-noproxy-routes.(ipv4|ipv6).conf
+ * dist/tailscale-derp.(ipv4|ipv6).yaml
  * dist/geoip/geoip.dat
  * dist/geoip/cn.txt
  * dist/geoip/cn-(v4|v6).txt
@@ -122,4 +123,47 @@ await Deno.writeTextFile(
 await Deno.writeTextFile(
   join(distFolder, "bird-noproxy-routes.ipv6.conf"),
   toBirdRoutes([...rfc6890v6, ...cnv6List])
+);
+
+interface DerpNode {
+  HostName: string;
+  IPv4?: string;
+  IPv6?: string;
+}
+
+interface DerpRegion {
+  Nodes: DerpNode[];
+}
+
+interface DerpMap {
+  Regions: Record<string, DerpRegion>;
+}
+
+const derpMap: DerpMap = await (
+  await fetch("https://login.tailscale.com/derpmap/default")
+).json();
+
+const derpNodes = Object.values(derpMap.Regions).flatMap(
+  (region) => region.Nodes
+);
+
+const dedupe = (values: (string | undefined)[]) =>
+  [...new Set(values)].filter((value): value is string => Boolean(value));
+
+const derpv4 = dedupe(derpNodes.map((node) => node.IPv4));
+const derpv6 = dedupe(derpNodes.map((node) => node.IPv6));
+
+// mihomo rule-provider, behavior=ipcidr, format=yaml
+// https://wiki.metacubex.one/config/rule-providers/content
+const toMihomoIpcidrRuleSet = (cidrs: string[]) =>
+  ["payload:", ...cidrs.map((cidr) => `  - "${cidr}"`)].join("\n");
+
+await Deno.writeTextFile(
+  join(distFolder, "tailscale-derp.ipv4.yaml"),
+  toMihomoIpcidrRuleSet(derpv4.map((ip) => `${ip}/32`))
+);
+
+await Deno.writeTextFile(
+  join(distFolder, "tailscale-derp.ipv6.yaml"),
+  toMihomoIpcidrRuleSet(derpv6.map((ip) => `${ip}/128`))
 );

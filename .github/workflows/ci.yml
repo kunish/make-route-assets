@@ -44,4 +44,6 @@ jobs:
             dist/address-list.ipv4.rsc \
             dist/address-list.ipv6.rsc \
             dist/bird-noproxy-routes.ipv4.conf \
-            dist/bird-noproxy-routes.ipv6.conf
+            dist/bird-noproxy-routes.ipv6.conf \
+            dist/tailscale-derp.ipv4.yaml \
+            dist/tailscale-derp.ipv6.yaml
