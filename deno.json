@@ -3,6 +3,8 @@
     "~/": "./src/"
   },
   "tasks": {
-    "generate": "deno -A src/scripts/generate.ts"
+    "generate": "deno -A src/scripts/generate.ts",
+    "derp": "deno -A src/scripts/derp.ts",
+    "test": "deno test -A"
   }
 }
