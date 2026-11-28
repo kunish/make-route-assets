@@ -2,6 +2,7 @@ import { download } from "https://deno.land/x/download@v2.0.2/mod.ts";
 import * as ipaddr from "https://deno.land/x/ipaddr@2.0.0/mod.ts";
 import { join } from "jsr:@std/path";
 import { distFolder, geoipDistFolder } from "~/constants.ts";
+import { writeDerpRuleSets } from "~/modules/derp.ts";
 
 /**
  * output format:
@@ -125,45 +126,9 @@ await Deno.writeTextFile(
   toBirdRoutes([...rfc6890v6, ...cnv6List])
 );
 
-interface DerpNode {
-  HostName: string;
-  IPv4?: string;
-  IPv6?: string;
-}
-
-interface DerpRegion {
-  Nodes: DerpNode[];
-}
-
-interface DerpMap {
-  Regions: Record<string, DerpRegion>;
-}
-
-const derpMap: DerpMap = await (
-  await fetch("https://login.tailscale.com/derpmap/default")
-).json();
-
-const derpNodes = Object.values(derpMap.Regions).flatMap(
-  (region) => region.Nodes
-);
-
-const dedupe = (values: (string | undefined)[]) =>
-  [...new Set(values)].filter((value): value is string => Boolean(value));
-
-const derpv4 = dedupe(derpNodes.map((node) => node.IPv4));
-const derpv6 = dedupe(derpNodes.map((node) => node.IPv6));
-
-// mihomo rule-provider, behavior=ipcidr, format=yaml
-// https://wiki.metacubex.one/config/rule-providers/content
-const toMihomoIpcidrRuleSet = (cidrs: string[]) =>
-  ["payload:", ...cidrs.map((cidr) => `  - "${cidr}"`)].join("\n");
-
-await Deno.writeTextFile(
-  join(distFolder, "tailscale-derp.ipv4.yaml"),
-  toMihomoIpcidrRuleSet(derpv4.map((ip) => `${ip}/32`))
-);
-
-await Deno.writeTextFile(
-  join(distFolder, "tailscale-derp.ipv6.yaml"),
-  toMihomoIpcidrRuleSet(derpv6.map((ip) => `${ip}/128`))
+// Rewritten from the live DERP map on every build. Nothing in git is a
+// snapshot of these addresses; a release is stale only until the next run.
+const { v4: derpv4, v6: derpv6 } = await writeDerpRuleSets(distFolder);
+console.log(
+  `tailscale-derp.ipv4.yaml ${derpv4.length} entries, tailscale-derp.ipv6.yaml ${derpv6.length} entries`,
 );
