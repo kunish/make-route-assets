@@ -6,42 +6,30 @@ import { writeDerpRuleSets } from "~/modules/derp.ts";
 
 /**
  * output format:
- * bin/v2dat
  * dist/address-list.(ipv4|ipv6).rsc
  * dist/bird-noproxy-routes.(ipv4|ipv6).conf
  * dist/tailscale-derp.(ipv4|ipv6).yaml
- * dist/geoip/geoip.dat
  * dist/geoip/cn.txt
  * dist/geoip/cn-(v4|v6).txt
  */
 
 await Deno.mkdir(geoipDistFolder, { recursive: true });
 
-const geoipDatDownloadedFile = await download(
-  "https://cdn.jsdelivr.net/gh/Loyalsoldier/geoip@release/geoip.dat",
+// Loyalsoldier/geoip publishes every geoip.dat category as plain text in the
+// same release, so read cn.txt directly instead of unpacking geoip.dat with a
+// separately built v2dat binary (the kunish/v2dat fork it came from is gone).
+await download(
+  "https://cdn.jsdelivr.net/gh/Loyalsoldier/geoip@release/text/cn.txt",
   {
     dir: geoipDistFolder,
-    file: "geoip.dat",
+    file: "cn.txt",
   }
 );
 
-const v2datCommand = new Deno.Command(join("bin", "v2dat"), {
-  args: [
-    "unpack",
-    "geoip",
-    "-o",
-    geoipDistFolder,
-    geoipDatDownloadedFile.fullPath,
-  ],
-  stdout: "piped",
-});
-
-const v2datCommandOutput = await v2datCommand.output();
-console.log(new TextDecoder().decode(v2datCommandOutput.stdout));
-
-const cnList = (await Deno.readTextFile(join(geoipDistFolder, "cn.txt"))).split(
-  "\n"
-);
+const cnList = (await Deno.readTextFile(join(geoipDistFolder, "cn.txt")))
+  .split("\n")
+  .map((line) => line.trim())
+  .filter(Boolean);
 
 const cnv4List = [];
 const cnv6List = [];
@@ -57,6 +45,15 @@ for (const address of cnList) {
     cnv6List.push(address);
   }
 }
+
+// Never publish a release with an empty CN list: rule-providers would route
+// all mainland traffic through the proxy.
+if (cnv4List.length === 0 || cnv6List.length === 0) {
+  throw new Error(
+    `cn.txt looks wrong: ${cnv4List.length} IPv4 and ${cnv6List.length} IPv6 prefixes`,
+  );
+}
+console.log(`cn.txt: ${cnv4List.length} IPv4, ${cnv6List.length} IPv6 prefixes`);
 
 await Deno.writeTextFile(
   join(geoipDistFolder, "cn-v4.txt"),
