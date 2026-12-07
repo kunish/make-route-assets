@@ -83,16 +83,6 @@ jobs:
 
       - uses: denoland/setup-deno@v2
 
-      - uses: actions/setup-go@v5
-        with:
-          go-version: stable
-
-      - name: Build v2dat
-        run: |
-          git clone https://github.com/kunish/v2dat.git /tmp/v2dat
-          cd /tmp/v2dat && go build -o $GITHUB_WORKSPACE/bin/v2dat .
-          chmod +x $GITHUB_WORKSPACE/bin/v2dat
-
       - name: Generate
         run: deno task generate
 
